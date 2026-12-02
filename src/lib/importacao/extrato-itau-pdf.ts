@@ -135,7 +135,10 @@ export function lerExtratoItau(itens: ItemDeTexto[]): ExtratoLido {
       saldosDoDia.push({ data: r.data, saldoCentavos: r.saldo });
     }
   }
-  if (movimentos.length === 0) throw new ErroDeFormato("Nenhum lançamento encontrado no extrato.");
+  // Período sem movimento (só a linha de saldo) é válido: confirma que a conta está em dia.
+  if (movimentos.length === 0 && (!periodo || saldosDoDia.length === 0)) {
+    throw new ErroDeFormato("Nenhum lançamento encontrado no extrato.");
+  }
 
   return {
     banco: "itau",

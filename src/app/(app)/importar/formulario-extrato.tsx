@@ -160,7 +160,14 @@ function Resultado({ estado }: { estado: EstadoImportacaoExtrato }) {
             <Numero n={soma("jaLancadas")} cor="text-marca" texto="já tinham sido lançados à mão (reconhecidos, sem duplicar)" />
             <Numero n={soma("duplicadas")} cor="text-suave" texto="já estavam importados (ignorados)" />
           </ul>
-          {!r.some((x) => x.saldoConferivel) ? (
+          {r.every((x) => x.movimentos === 0) ? (
+            <p className="rounded-xl bg-marca-clara px-3.5 py-2.5 text-sm font-medium text-marca-escura">
+              ✓ Nenhum movimento no período
+              {r.some((x) => x.periodo) &&
+                `: a conta está conferida até ${dataBR(r.flatMap((x) => (x.periodo ? [x.periodo.fim] : [])).sort().at(-1)!)}`}
+              .
+            </p>
+          ) : !r.some((x) => x.saldoConferivel) ? (
             <p className="text-xs text-suave">
               Este formato não traz saldos dia a dia; a proteção contra duplicados vem do identificador de cada lançamento.
             </p>
