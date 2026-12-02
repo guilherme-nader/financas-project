@@ -44,7 +44,7 @@ export function ehExtratoCaixa(linhas: string[]): boolean {
 
 /** "PIX ENVIADO Fulano de Tal ***.123.456***" -> lançamento "PIX ENVIADO", descrição "Fulano de Tal". */
 export function separarHistoricoCaixa(meio: string): { lancamento: string; descricao: string } {
-  // CPF/CNPJ mascarado ("***.123.456***", que o OCR suja: "BO5,836***", "t*"): sai todo pedaço com asterisco.
+  // CPF/CNPJ mascarado ("***.123.456***", que o OCR suja: "BO3,456***", "t*"): sai todo pedaço com asterisco.
   const semDoc = meio
     .split(/\s+/)
     .filter((p) => !p.includes("*"))

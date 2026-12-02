@@ -10,7 +10,7 @@ const OCR = [
   "SALDO ANTERIOR R$ 1.000,00 €",
   "Lançamentos Nr. Doc Histórico/Complemento Favorecido CPF/CNPJ Valor Saldo",
   "16/03/2026 - 00:00:00 000000 SALDO DIA 0,00 € 0,00 €",
-  "16/03/2026 - 06:20:15 160620 | PIX ENVIADO Prefeitura de Exemplo **715.383/0*** 300,00 D 0,00 €",
+  "16/03/2026 - 06:20:15 160620 | PIX ENVIADO Prefeitura de Exemplo **111.222/0*** 300,00 D 0,00 €",
   "10/03/2026 - 00:00:00 000000 SALDO DIA 0,00 € 300,00",
   "10/03/2026 - 16:00:27 101600 DEPOSITO DINH LOTERICO 300,00 € 300,00 €",
   "09/03/2026 - 00:00:00 000000 SALDO DIA 0,00 € 0,00 €",
@@ -76,7 +76,7 @@ describe("extrato por período da Caixa (OCR)", () => {
 
   it("separa histórico, favorecido e CPF mascarado", () => {
     expect(separarHistoricoCaixa("PIX RECEBIDO Fulano de Ta ***.123.456***")).toEqual({ lancamento: "PIX RECEBIDO", descricao: "Fulano de Ta" });
-    expect(separarHistoricoCaixa("RECEBIMENTO TED Empresa Ltda **788.643/0***")).toEqual({ lancamento: "RECEBIMENTO TED", descricao: "Empresa Ltda" });
+    expect(separarHistoricoCaixa("RECEBIMENTO TED Empresa Ltda **333.444/0***")).toEqual({ lancamento: "RECEBIMENTO TED", descricao: "Empresa Ltda" });
     expect(separarHistoricoCaixa("PIX ENVIADO Fulano de Ta BO3,456***")).toEqual({ lancamento: "PIX ENVIADO", descricao: "Fulano de Ta" });
   });
 });
