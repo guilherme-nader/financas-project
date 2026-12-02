@@ -39,8 +39,14 @@ describe("lerExtratoXpOcr", () => {
     expect(comErro.suspeitos).toEqual([]);
   });
 
-  it("marca como suspeita a linha que não fecha de jeito nenhum", () => {
-    const quebrado = lerExtratoXpOcr(OCR.map((l) => l.replace("R$ 4.505,57 R$ 7.291,82", "R$ 4.505,57 R$ 7.391,82")));
+  it("saldo lido errado (valor certo) é corrigido sem virar suspeito", () => {
+    const saldoErrado = lerExtratoXpOcr(OCR.map((l) => l.replace("R$ 4.505,57 R$ 7.291,82", "R$ 4.505,57 R$ 7.391,82")));
+    expect(saldoErrado.suspeitos).toEqual([]);
+    expect(saldoErrado.movimentos.map((m) => m.valorCentavos)).toEqual(e.movimentos.map((m) => m.valorCentavos));
+  });
+
+  it("marca como suspeita a linha em que valor e saldo não fecham de jeito nenhum", () => {
+    const quebrado = lerExtratoXpOcr(OCR.map((l) => l.replace("R$ 4.505,57 R$ 7.291,82", "R$ 45,57 R$ 1.111,11")));
     expect(quebrado.suspeitos.length).toBeGreaterThan(0);
   });
 
@@ -74,5 +80,22 @@ describe("classificação de linhas da XP", () => {
   it("pix para vocês mesmos é transferência; pagamento para terceiros vai para revisão", () => {
     expect(classificarMovimento(mov("Pix enviado para Fulano B S Souza", -10000), ctx).tipo).toBe("transferencia");
     expect(classificarMovimento(mov("Pagamento para EMPRESA DE SAUDE", -46972), ctx)).toMatchObject({ tipo: "despesa", precisaRevisao: true });
+  });
+});
+
+describe("saldo lido errado no extrato da XP", () => {
+  it("corrige o saldo (não o valor) quando a linha seguinte fecha", () => {
+    const ex = lerExtratoXpOcr([
+      "Conta do cliente: 1/0000-0",
+      "10/05/2026 18:22:04 PAGAMENTO DE FATURA -R$5114,51 R$0,00",
+      "05/05/2026 15:03:00 Pix enviado para Fulano de Tal -R$586,53 R$514,51",
+      "05/05/2026 15:01:05 Pixrecebido de Fulano de Tal RS 586,53 R$ 5.701,04",
+      "30/04/2026 11:04:21 Pixrecebido de Fulano de Tal R$ 455,43 RS 5114,51",
+      "23/04/2026 10:33:00 Pixrecebido de Fulano de Tal R$ 4.659,08 R$24.659,08",
+      "09/04/2026 14:06:46 Pix enviado para Fulano de Tal -R$ 57,47 R$ 0,00",
+      "09/04/2026 14:06:19 PAGAMENTO DE FATURA -R$4.351,80 R$57,47",
+    ]);
+    expect(ex.movimentos.map((m) => m.valorCentavos)).toEqual([-435180, -5747, 465908, 45543, 58653, -58653, -511451]);
+    expect(ex.suspeitos).toEqual([]);
   });
 });

@@ -96,6 +96,12 @@ export function lerExtratoXpOcr(linhasOcr: string[]): ExtratoOcr {
     const atual = lidas[i];
     if (anterior.saldo + atual.valor === atual.saldo) continue;
     const proxima = lidas[i + 1];
+    // O SALDO desta linha foi lido errado ("R$ 514,51" no lugar de "R$ 5.114,51"), não o valor:
+    // valor desta + valor da próxima fecham com o saldo da próxima. Corrige o saldo e segue.
+    if (proxima && anterior.saldo + atual.valor + proxima.valor === proxima.saldo) {
+      atual.saldo = anterior.saldo + atual.valor;
+      continue;
+    }
     const recalculado = atual.saldo - anterior.saldo;
     const vizinhosFecham = !proxima || atual.saldo + proxima.valor === proxima.saldo;
     // Só corrige se o tamanho do número é parecido (o OCR trocou/sujou um dígito, não inventou).
@@ -103,7 +109,10 @@ export function lerExtratoXpOcr(linhasOcr: string[]): ExtratoOcr {
       atual.valor = recalculado;
       continue;
     }
+    // Não deu para decidir: confia no valor (vai para Revisar) e segue a conta a partir dele,
+    // para um saldo errado não contaminar as linhas seguintes.
     suspeitos.push(i);
+    atual.saldo = anterior.saldo + atual.valor;
   }
 
   // Chave: data, valor e o saldo logo depois (quase único), com a ordem entre linhas iguais.
