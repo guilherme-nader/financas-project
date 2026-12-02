@@ -67,7 +67,7 @@ export function classificarMovimento(
     return { tipo: "receita", categoriaNome: "Salário", regra: null, descricao: quem && !/SALARIO/.test(desc) ? `Salário · ${quem}` : "Salário", precisaRevisao: false };
   }
   if (/RENDIMENTO|REND PAGO|REMUNERACAO APLICACAO/.test(tudo)) {
-    return { tipo: "receita", categoriaNome: "Rendimentos de investimentos", regra: null, descricao: "Rendimento da conta", precisaRevisao: false };
+    return { tipo: "receita", categoriaNome: "Renda extra", regra: null, descricao: "Rendimento da conta", precisaRevisao: false };
   }
   if (/PAGAMENTO DE FATURA|PAGTO FATURA|PAG FATURA|FATURA CARTAO/.test(tudo)) {
     return { tipo: "transferencia", categoriaNome: "Pagamento de fatura", regra: null, descricao: "Pagamento de fatura", precisaRevisao: false };

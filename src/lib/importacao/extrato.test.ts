@@ -43,7 +43,7 @@ describe("classificarMovimento", () => {
 
   it("salário e rendimento são receitas conhecidas", () => {
     expect(classificarMovimento(mov("SALÁRIO", "EMPRESA X LTDA", 700000), ctx)).toMatchObject({ tipo: "receita", categoriaNome: "Salário", descricao: "Salário · Empresa X Ltda", precisaRevisao: false });
-    expect(classificarMovimento(mov("RENDIMENTOS", "REND PAGO APLIC AUT MAIS", 224), ctx).categoriaNome).toBe("Rendimentos de investimentos");
+    expect(classificarMovimento(mov("RENDIMENTOS", "REND PAGO APLIC AUT MAIS", 224), ctx).categoriaNome).toBe("Renda extra");
   });
 
   it("pagamento de fatura é transferência", () => {
