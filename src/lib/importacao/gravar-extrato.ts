@@ -229,7 +229,7 @@ export async function gravarExtrato(params: {
         status: "realizada",
         origem: "importacao",
         precisaRevisao,
-        observacao: suspeito ? "Lido por OCR: o valor não fechou com o saldo do extrato. Confira no PDF." : (m.observacao ?? null),
+        observacao: suspeito ? (m.observacao ?? "Lido por OCR: o valor não fechou com o saldo do extrato. Confira no PDF.") : (m.observacao ?? null),
         importacaoId: importacao.id,
         chaveImportacao: chave,
         criadoPorId: params.usuarioId,

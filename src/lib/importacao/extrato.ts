@@ -17,7 +17,7 @@ export type MovimentoExtrato = {
 };
 
 export type ExtratoLido = {
-  banco: "itau" | "santander" | "nubank" | "ofx" | "xp" | "wise";
+  banco: "itau" | "santander" | "nubank" | "ofx" | "xp" | "wise" | "caixa";
   titular: string | null;
   agencia: string | null;
   conta: string | null;

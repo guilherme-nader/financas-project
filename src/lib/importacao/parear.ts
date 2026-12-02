@@ -29,6 +29,7 @@ export async function parearTransferencias(tx: Tx): Promise<number> {
       data: transacoes.data,
       valor: transacoes.valorCentavos,
       contraparte: transacoes.contraparte,
+      descricaoOriginal: transacoes.descricaoOriginal,
     })
     .from(transacoes)
     .where(
@@ -37,10 +38,11 @@ export async function parearTransferencias(tx: Tx): Promise<number> {
         eq(transacoes.precisaRevisao, true),
         eq(transacoes.status, "realizada"),
         isNull(transacoes.transferenciaId),
-        sql`${transacoes.contraparte} is not null`,
+        sql`(${transacoes.contraparte} is not null or ${transacoes.descricaoOriginal} = 'Lançamento não lido')`,
       ),
     );
-  const semNome = pendentes.filter((p) => ehPixSemNome(p.contraparte));
+  // Pix sem nome, ou linha que o OCR pulou (valor deduzido do saldo): o outro banco diz o que foi.
+  const semNome = pendentes.filter((p) => ehPixSemNome(p.contraparte) || p.descricaoOriginal === "Lançamento não lido");
 
   const { pares, viraramTransferencia } = casarTransferencias(soltas, semNome);
   if (viraramTransferencia.length > 0) {

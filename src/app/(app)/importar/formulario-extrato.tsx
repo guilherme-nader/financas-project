@@ -11,7 +11,7 @@ import { lerPdfPorOcr, pdfTemTexto } from "@/lib/ocr-navegador";
 
 type Conta = { id: string; nome: string };
 
-const NOME_BANCO = { itau: "Itaú", santander: "Santander", nubank: "Nubank", ofx: "OFX", xp: "XP", wise: "Conta Global (convertida pela PTAX)" } as const;
+const NOME_BANCO = { itau: "Itaú", santander: "Santander", nubank: "Nubank", ofx: "OFX", xp: "XP", wise: "Conta Global (convertida pela PTAX)", caixa: "Caixa (lido por OCR)" } as const;
 
 export function FormularioExtrato({ contas }: { contas: Conta[] }) {
   const [rodada, setRodada] = useState(0);

@@ -34,6 +34,8 @@ export function encontrarRegra<T extends RegraAplicavel>(descricao: string, regr
  * Formato: [padrão, "Categoria" ou "Categoria/Subcategoria", nome de exibição opcional].
  */
 export const REGRAS_INICIAIS: [string, string, string?][] = [
+  ["DEBITOPRESTACAOHAB", "Moradia/Financiamento", "Prestação do financiamento"],
+  ["CEMIG", "Moradia/Luz", "Cemig"],
   ["UBER", "Transporte/Uber e 99", "Uber"],
   ["99RIDE", "Transporte/Uber e 99", "99"],
   ["99POP", "Transporte/Uber e 99", "99"],

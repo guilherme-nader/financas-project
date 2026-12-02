@@ -16,6 +16,7 @@ import { ehFaturaNubank, lerFaturaNubank } from "@/lib/importacao/fatura-nubank-
 import { linhasDoPdf } from "@/lib/importacao/linhas-pdf";
 import { decodificarOfx, lerExtratoNubankCsv, lerOfx } from "@/lib/importacao/ofx";
 import { lerExtratoXpOcr } from "@/lib/importacao/extrato-xp-ocr";
+import { ehExtratoCaixa, lerExtratoCaixaOcr } from "@/lib/importacao/extrato-caixa-ocr";
 import { ehExtratoWise, lerExtratoWise } from "@/lib/importacao/extrato-wise-pdf";
 import { ehExtratoXpTexto, lerExtratoXpTexto } from "@/lib/importacao/extrato-xp-pdf";
 import { extratoWiseEmReais } from "@/lib/importacao/wise-em-reais";
@@ -141,7 +142,8 @@ export async function importarExtratos(
       continue;
     }
     try {
-      lidos.push({ arquivoNome: r.data.arquivoNome, extrato: lerExtratoXpOcr(r.data.linhas) });
+      const linhas = r.data.linhas;
+      lidos.push({ arquivoNome: r.data.arquivoNome, extrato: ehExtratoCaixa(linhas) ? lerExtratoCaixaOcr(linhas) : lerExtratoXpOcr(linhas) });
     } catch (erro) {
       falhas.push({ arquivoNome: r.data.arquivoNome, motivo: erro instanceof ErroDeFormato ? erro.message : "Não foi possível ler o texto." });
     }

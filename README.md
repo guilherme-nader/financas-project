@@ -10,7 +10,7 @@ e os extratos do mês e o sistema organiza o resto.
 | 1. Base | Login dos dois, contas (corrente, cartão, investimento), categorias, lançamento manual com parcelas e transferências, resumo do mês | ✅ pronta |
 | 2. Histórico | Importar as planilhas "Planejamento oficial" e a planilha-modelo | próxima |
 | 3. Projeção | Recorrências (financiamento, condomínio, salários) e a visão meses × contas | |
-| 4. Importação | ✅ Faturas: XP (CSV) e Nubank (PDF) · ✅ Extratos: OFX de qualquer banco, CSV do Nubank, PDF do Itaú e do Santander, PDF da conta XP (imagem, lido por OCR no navegador) · ✅ Regras, Revisar (um a um ou em grupo), transferências ligadas sozinhas · ⏳ IA gratuita (Groq) | em andamento |
+| 4. Importação | ✅ Faturas: XP (CSV) e Nubank (PDF) · ✅ Extratos: OFX de qualquer banco, CSV do Nubank, PDF do Itaú, do Santander, da Conta Digital XP e da Conta Global, PDF em imagem da XP e da Caixa (OCR no navegador) · ✅ Regras, Revisar (um a um ou em grupo), transferências ligadas sozinhas · ⏳ IA gratuita (Groq) | em andamento |
 | 5. Orçamento e metas | Limites por categoria e metas com progresso | |
 
 ## Como o dinheiro é contado
@@ -48,6 +48,7 @@ Em **Importar › Extrato de conta**, escolha a conta e um ou vários arquivos:
 | PDF | Itaú ("Extrato conta corrente"), Santander ("Extrato Consolidado Inteligente") | vários meses de uma vez |
 | PDF | Conta Global XP / Wise ("Extrato Wise") | valores em moeda estrangeira **convertidos pela PTAX de venda do dia** (Banco Central); a observação de cada lançamento guarda o valor original e a cotação |
 | PDF | Conta Digital XP ("extrato_de_…_ate_….pdf", exportado do app) | **preferível ao PDF em imagem**: texto exato, saldo conferido linha a linha; substitui o que tinha sido lido por OCR no mesmo período |
+| PDF em imagem | Caixa ("Extrato por período", um mês por arquivo) | lido por OCR no navegador; conferido pelo "SALDO DIA": dígito errado é corrigido pelo saldo e linha que a leitura pulou entra como "Lançamento não lido" (valor deduzido do saldo, vai para Revisar) |
 | PDF em imagem | Conta XP (impressão do portal) | lido por **OCR no próprio navegador**: a imagem não sai do aparelho, só o texto vai ao servidor. Cada linha é conferida pela coluna de saldo; o que não fecha vai para Revisar com aviso |
 
 Faturas: **XP em CSV** (vencimento pelo nome do arquivo) e **Nubank em PDF** (vencimento e valor lidos do documento;
