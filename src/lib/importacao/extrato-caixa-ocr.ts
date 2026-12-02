@@ -5,7 +5,7 @@ import { ErroDeFormato } from "./fatura-xp-csv";
 /**
  * "Extrato por período" da Caixa: PDF em imagem (um mês por arquivo), lido por OCR no navegador.
  *
- *   "Conta  2432 / 3701.000000000000-0"
+ *   "Conta  1234 / 3701.000000000000-0"
  *   "Período dos lançamentos  01/01/2026 até 31/01/2026"
  *   "SALDO ANTERIOR  R$ 0,00 C"
  *   "30/01/2026 - 17:15:45  301715  PIX ENVIADO  Fulano de Tal  ***.123.456***  2.415,00 D  3.621,17 C"

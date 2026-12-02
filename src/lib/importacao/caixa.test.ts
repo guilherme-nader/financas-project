@@ -75,8 +75,8 @@ describe("extrato por período da Caixa (OCR)", () => {
   });
 
   it("separa histórico, favorecido e CPF mascarado", () => {
-    expect(separarHistoricoCaixa("PIX RECEBIDO Fulano de Ta ***.805.836***")).toEqual({ lancamento: "PIX RECEBIDO", descricao: "Fulano de Ta" });
+    expect(separarHistoricoCaixa("PIX RECEBIDO Fulano de Ta ***.123.456***")).toEqual({ lancamento: "PIX RECEBIDO", descricao: "Fulano de Ta" });
     expect(separarHistoricoCaixa("RECEBIMENTO TED Empresa Ltda **788.643/0***")).toEqual({ lancamento: "RECEBIMENTO TED", descricao: "Empresa Ltda" });
-    expect(separarHistoricoCaixa("PIX ENVIADO Fulano de Ta BO5,836***")).toEqual({ lancamento: "PIX ENVIADO", descricao: "Fulano de Ta" });
+    expect(separarHistoricoCaixa("PIX ENVIADO Fulano de Ta BO3,456***")).toEqual({ lancamento: "PIX ENVIADO", descricao: "Fulano de Ta" });
   });
 });
