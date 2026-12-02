@@ -37,6 +37,8 @@ export const REGRAS_INICIAIS: [string, string, string?][] = [
   ["DEBITOPRESTACAOHAB", "Moradia/Financiamento", "Prestação do financiamento"],
   ["CEMIG", "Moradia/Luz", "Cemig"],
   ["NUTAG", "Transporte/Estacionamento", "Nutag (pedágio e estacionamento)"],
+  // Antes de "CLINICA" (Saúde): o padrão mais longo vence.
+  ["VETERIN", "Pets", "Veterinário"],
   ["99*", "Transporte/Uber e 99", "99"],
   ["UBER", "Transporte/Uber e 99", "Uber"],
   ["99RIDE", "Transporte/Uber e 99", "99"],
