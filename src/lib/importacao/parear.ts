@@ -1,8 +1,8 @@
 import "server-only";
-import { and, eq, inArray, isNull } from "drizzle-orm";
-import { transacoes } from "@/db/schema";
-import { diasEntre } from "../datas";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
+import { categorias, transacoes } from "@/db/schema";
 import type { db } from "@/db";
+import { casarTransferencias, ehPixSemNome } from "./parear-puro";
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
@@ -11,6 +11,10 @@ type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
  * uma saída numa conta e uma entrada do mesmo valor em OUTRA conta, até 3 dias de diferença
  * (Pix entre contas próprias, pagamento de fatura no extrato e no cartão, aporte na corretora).
  * Os dois lados passam a compartilhar o mesmo transferenciaId.
+ *
+ * Depois, um Pix SEM NOME no extrato (o Itaú às vezes imprime só "PIX ENVIADO") que casa com uma
+ * transferência própria sem par em outra conta vira transferência também: o outro banco já disse
+ * que o dinheiro foi de vocês para vocês.
  */
 export async function parearTransferencias(tx: Tx): Promise<number> {
   const soltas = await tx
@@ -18,22 +22,48 @@ export async function parearTransferencias(tx: Tx): Promise<number> {
     .from(transacoes)
     .where(and(eq(transacoes.tipo, "transferencia"), isNull(transacoes.transferenciaId)));
 
-  const entradas = soltas.filter((t) => t.valor > 0);
-  const usadas = new Set<string>();
-  let pares = 0;
+  const pendentes = await tx
+    .select({
+      id: transacoes.id,
+      contaId: transacoes.contaId,
+      data: transacoes.data,
+      valor: transacoes.valorCentavos,
+      contraparte: transacoes.contraparte,
+    })
+    .from(transacoes)
+    .where(
+      and(
+        inArray(transacoes.tipo, ["despesa", "receita"]),
+        eq(transacoes.precisaRevisao, true),
+        eq(transacoes.status, "realizada"),
+        isNull(transacoes.transferenciaId),
+        sql`${transacoes.contraparte} is not null`,
+      ),
+    );
+  const semNome = pendentes.filter((p) => ehPixSemNome(p.contraparte));
 
-  for (const saida of soltas.filter((t) => t.valor < 0).sort((a, b) => a.data.localeCompare(b.data))) {
-    const candidatas = entradas
-      .filter((e) => !usadas.has(e.id) && e.contaId !== saida.contaId && e.valor === -saida.valor && diasEntre(e.data, saida.data) <= 3)
-      .sort((a, b) => diasEntre(a.data, saida.data) - diasEntre(b.data, saida.data));
-    const par = candidatas[0];
-    if (!par) continue;
-    usadas.add(par.id);
+  const { pares, viraramTransferencia } = casarTransferencias(soltas, semNome);
+  if (viraramTransferencia.length > 0) {
+    const cat = await tx.query.categorias.findFirst({
+      where: and(eq(categorias.nome, "Transferência entre contas"), eq(categorias.tipo, "transferencia"), isNull(categorias.paiId)),
+      columns: { id: true },
+    });
+    await tx
+      .update(transacoes)
+      .set({
+        tipo: "transferencia",
+        categoriaId: cat?.id ?? null,
+        precisaRevisao: false,
+        descricao: sql`case when ${transacoes.valorCentavos} < 0 then 'Pix enviado para outra conta de vocês' else 'Pix recebido de outra conta de vocês' end`,
+        atualizadoEm: new Date(),
+      })
+      .where(inArray(transacoes.id, viraramTransferencia));
+  }
+  for (const [a, b] of pares) {
     await tx
       .update(transacoes)
       .set({ transferenciaId: crypto.randomUUID(), atualizadoEm: new Date() })
-      .where(inArray(transacoes.id, [saida.id, par.id]));
-    pares++;
+      .where(inArray(transacoes.id, [a, b]));
   }
-  return pares;
+  return pares.length;
 }

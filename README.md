@@ -59,6 +59,8 @@ compras em moeda estrangeira, IOF, estornos e parcelas tratados; total conferido
 - **A ordem não importa:** quando um nome novo é aprendido (ou salvo), os Pix que tinham ficado para revisão são reclassificados.
 - **Transferências entre contas** importadas de arquivos diferentes (Pix que sai de uma e entra na outra, pagamento
   de fatura na conta e no cartão) são ligadas automaticamente.
+- **Pix sem nome** (o Itaú às vezes imprime só "PIX ENVIADO"): se o mesmo valor aparece, em até 3 dias, como transferência
+  sua em outra conta, os dois lados são ligados. "Pix devolvido" entre contas de vocês também é transferência.
 - **Caixinha:** conta marcada como "Caixinha de terceiros" (futebol, vaquinha) aparece na lista, mas fica fora dos totais.
 - **Lançou à mão antes do extrato chegar?** (ex.: um Pix do dia, pelo print do app) A importação reconhece o lançamento
   manual de mesmo valor na mesma conta, até 3 dias de diferença: ele ganha a identidade do banco e mantém a categoria, sem duplicar.

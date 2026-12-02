@@ -42,7 +42,7 @@ function digitos(texto: string): number | null {
 /** "Pixrecebido de Fulano" -> lançamento "Pix recebido", descrição "Fulano". */
 export function separarDescricaoXp(texto: string): { lancamento: string; descricao: string } {
   const t = texto.replace(/\s+/g, " ").trim();
-  const pix = /^Pix\s*(recebido|enviado)\s*(de|para)\s+(.+)$/i.exec(t);
+  const pix = /^Pix\s*(recebido|enviado|devolvido)\s*(de|para)\s+(.+)$/i.exec(t);
   if (pix) return { lancamento: `Pix ${pix[1].toLowerCase()}`, descricao: pix[3].trim() };
   const ted = /^TED\s*(recebida|enviada)\s*(de|para)\s+(.+)$/i.exec(t);
   if (ted) return { lancamento: `TED ${ted[1].toLowerCase()}`, descricao: ted[3].trim() };

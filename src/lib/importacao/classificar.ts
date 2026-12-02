@@ -1,3 +1,4 @@
+import { ehPixSemNome } from "./parear-puro";
 import type { MovimentoExtrato } from "./extrato";
 import { encontrarRegra, type RegraAplicavel } from "./regras";
 import { descricaoAmigavel, normalizar } from "./texto";
@@ -98,6 +99,16 @@ export function classificarMovimento(
   }
 
   const regra = encontrarRegra(`${m.lancamento} ${m.descricao}`, contexto.regrasOrdenadas);
+  // Banco que não imprime o nome ("PIX ENVIADO  PIX ENVIADO"): não inventa "Pix para Pix Enviado".
+  if (PIX_OU_TED.test(lanc) && ehPixSemNome(m.descricao)) {
+    return {
+      tipo: entrada ? "receita" : "despesa",
+      categoriaNome: null,
+      regra: null,
+      descricao: entrada ? "Pix recebido (sem nome no extrato)" : "Pix enviado (sem nome no extrato)",
+      precisaRevisao: true,
+    };
+  }
   const rotulo = quem || descricaoAmigavel(m.lancamento);
   return {
     tipo: entrada ? "receita" : "despesa",
