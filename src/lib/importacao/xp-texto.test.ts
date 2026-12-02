@@ -44,7 +44,7 @@ describe("extrato da Conta Digital XP em PDF com texto", () => {
 
 describe("ligadura da fonte da XP", () => {
   it("byte nulo no lugar de 'tt' vira 'tt'", () => {
-    const ex = lerExtratoXpTexto([...LINHAS.slice(0, 5), "21/08/26 às 06:30:18  Pix enviado para Fa\u0000o Drinkeria Ltda  -R$ 56,35  R$ 0,00"]);
-    expect(ex.movimentos[0].descricao).toBe("Fatto Drinkeria Ltda");
+    const ex = lerExtratoXpTexto([...LINHAS.slice(0, 5), "21/08/26 às 06:30:18  Pix enviado para Ga\u0000o Pizzaria Ltda  -R$ 56,35  R$ 0,00"]);
+    expect(ex.movimentos[0].descricao).toBe("Gatto Pizzaria Ltda");
   });
 });

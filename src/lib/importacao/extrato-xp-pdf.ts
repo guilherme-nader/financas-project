@@ -32,7 +32,7 @@ function dataISO(dd: string, mm: string, aa: string): DataISO | null {
 export function lerExtratoXpTexto(linhasPdf: string[]): ExtratoLido & { substituiOcr: true } {
   if (!ehExtratoXpTexto(linhasPdf)) throw new ErroDeFormato("Não parece um extrato da Conta Digital XP.");
   // A fonte do PDF da XP desenha "tt" como ligadura sem código Unicode: o texto sai com um
-  // byte nulo no lugar ("Fa\0o Drinkeria" = "Fatto Drinkeria").
+  // byte nulo no lugar ("Ga\0o Pizzaria" = "Gatto Pizzaria").
   const linhas = linhasPdf.map((l) => l.replace(/\u0000/g, "tt").normalize("NFKC").replace(/\s+/g, " ").trim());
   const achar = (re: RegExp) => linhas.map((l) => re.exec(l)).find(Boolean) ?? null;
 
