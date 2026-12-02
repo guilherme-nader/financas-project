@@ -114,7 +114,9 @@ export function classificarMovimento(
     tipo: entrada ? "receita" : "despesa",
     categoriaNome: null,
     regra,
-    descricao: regra?.nome ?? (PIX_OU_TED.test(lanc) && quem ? `${entrada ? "Pix de" : "Pix para"} ${quem}` : rotulo),
+    descricao:
+      regra?.nome ??
+      (PIX_OU_TED.test(lanc) && quem ? `${/\bTED\b/.test(lanc) ? "TED" : "Pix"} ${entrada ? "de" : "para"} ${quem}` : rotulo),
     // Regra de despesa não serve para entrada (e vice-versa): quem decide é a revisão.
     precisaRevisao: !regra,
   };

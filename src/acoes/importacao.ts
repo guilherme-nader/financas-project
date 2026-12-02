@@ -17,6 +17,7 @@ import { linhasDoPdf } from "@/lib/importacao/linhas-pdf";
 import { decodificarOfx, lerExtratoNubankCsv, lerOfx } from "@/lib/importacao/ofx";
 import { lerExtratoXpOcr } from "@/lib/importacao/extrato-xp-ocr";
 import { ehExtratoWise, lerExtratoWise } from "@/lib/importacao/extrato-wise-pdf";
+import { ehExtratoXpTexto, lerExtratoXpTexto } from "@/lib/importacao/extrato-xp-pdf";
 import { extratoWiseEmReais } from "@/lib/importacao/wise-em-reais";
 import { z } from "zod";
 
@@ -112,6 +113,10 @@ export async function importarExtratos(
       }
       const itens = await itensDoPdf(bytes);
       const linhasPdf = linhasDoPdf(itens);
+      if (ehExtratoXpTexto(linhasPdf)) {
+        lidos.push({ arquivoNome: arquivo.name, extrato: lerExtratoXpTexto(linhasPdf) });
+        continue;
+      }
       if (ehExtratoWise(linhasPdf)) {
         lidos.push({ arquivoNome: arquivo.name, extrato: await extratoWiseEmReais(lerExtratoWise(linhasPdf)) });
         continue;

@@ -11,7 +11,7 @@ import { lerPdfPorOcr, pdfTemTexto } from "@/lib/ocr-navegador";
 
 type Conta = { id: string; nome: string };
 
-const NOME_BANCO = { itau: "Itaú", santander: "Santander", nubank: "Nubank", ofx: "OFX", xp: "XP (lido por OCR)", wise: "Conta Global (convertida pela PTAX)" } as const;
+const NOME_BANCO = { itau: "Itaú", santander: "Santander", nubank: "Nubank", ofx: "OFX", xp: "XP", wise: "Conta Global (convertida pela PTAX)" } as const;
 
 export function FormularioExtrato({ contas }: { contas: Conta[] }) {
   const [rodada, setRodada] = useState(0);
@@ -128,7 +128,7 @@ function Campos({
 function Resultado({ estado }: { estado: EstadoImportacaoExtrato }) {
   const r = estado.resultados ?? [];
   const soma = (
-    k: "novas" | "duplicadas" | "jaLancadas" | "transferenciasProprias" | "naCaixinha" | "pareadas" | "categorizadas" | "paraRevisar" | "reclassificadas" | "suspeitos",
+    k: "novas" | "duplicadas" | "jaLancadas" | "substituidasOcr" | "transferenciasProprias" | "naCaixinha" | "pareadas" | "categorizadas" | "paraRevisar" | "reclassificadas" | "suspeitos",
   ) =>
     r.reduce((s, x) => s + x[k], 0);
   const naoBatem = r.flatMap((x) => x.diasQueNaoBatem.map((d) => ({ ...d, arquivo: x.arquivoNome })));
@@ -157,6 +157,7 @@ function Resultado({ estado }: { estado: EstadoImportacaoExtrato }) {
             <Numero n={soma("reclassificadas")} cor="text-marca" texto="Pix de importações anteriores reconhecidos agora como transferência" />
             <Numero n={paraRevisar} cor="text-alerta" texto="precisam da sua confirmação" />
             <Numero n={soma("suspeitos")} cor="text-alerta" texto="lidos por OCR com valor a conferir (estão no Revisar)" />
+            <Numero n={soma("substituidasOcr")} cor="text-marca" texto="linhas lidas antes por OCR foram trocadas pelas do PDF com texto (exatas)" />
             <Numero n={soma("jaLancadas")} cor="text-marca" texto="já tinham sido lançados à mão (reconhecidos, sem duplicar)" />
             <Numero n={soma("duplicadas")} cor="text-suave" texto="já estavam importados (ignorados)" />
           </ul>

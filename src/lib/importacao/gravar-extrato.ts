@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq, gte, isNull, lt, lte, sql } from "drizzle-orm";
+import { and, eq, gte, inArray, isNull, lt, lte, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { categorias, contas, importacoes, pessoas, regras, transacoes, type Conta } from "@/db/schema";
 import { acharLancadoAMao } from "./casar-manual";
@@ -9,7 +9,7 @@ import { parearTransferencias } from "./parear";
 import { reclassificarPendentes } from "./reclassificar";
 import { ordenarRegras } from "./regras";
 import { somarDias } from "../datas";
-import { compacto } from "./texto";
+import { compacto, limparControle } from "./texto";
 
 export type ResumoExtrato = {
   importacaoId: string;
@@ -18,6 +18,8 @@ export type ResumoExtrato = {
   movimentos: number;
   novas: number;
   duplicadas: number;
+  /** Linhas lidas antes por OCR no mesmo período, trocadas pelas do PDF com texto. */
+  substituidasOcr: number;
   /** Lançamentos digitados à mão antes do extrato chegar, reconhecidos (não duplicados). */
   jaLancadas: number;
   transferenciasProprias: number;
@@ -38,7 +40,7 @@ export type ResumoExtrato = {
 
 export async function gravarExtrato(params: {
   conta: Conta;
-  extrato: ExtratoLido & { suspeitos?: number[] };
+  extrato: ExtratoLido & { suspeitos?: number[]; substituiOcr?: boolean };
   arquivoNome: string;
   usuarioId: string;
 }): Promise<ResumoExtrato> {
@@ -67,6 +69,7 @@ export async function gravarExtrato(params: {
     movimentos: extrato.movimentos.length,
     novas: 0,
     duplicadas: 0,
+    substituidasOcr: 0,
     jaLancadas: 0,
     transferenciasProprias: 0,
     naCaixinha: 0,
@@ -107,6 +110,30 @@ export async function gravarExtrato(params: {
       }
     }
 
+    // PDF com texto da XP é exato: apaga o que o OCR tinha lido no mesmo período.
+    if (extrato.substituiOcr && extrato.periodo) {
+      const antigas = await tx
+        .select({ id: transacoes.id, transferenciaId: transacoes.transferenciaId })
+        .from(transacoes)
+        .where(
+          and(
+            eq(transacoes.contaId, conta.id),
+            sql`${transacoes.chaveImportacao} like 'id|xp-ocr|%'`,
+            gte(transacoes.data, extrato.periodo.inicio),
+            lte(transacoes.data, extrato.periodo.fim),
+          ),
+        );
+      if (antigas.length > 0) {
+        // O outro lado das transferências volta a ficar solto, para ser ligado às linhas novas.
+        const pares = antigas.flatMap((a) => (a.transferenciaId ? [a.transferenciaId] : []));
+        if (pares.length > 0) {
+          await tx.update(transacoes).set({ transferenciaId: null }).where(inArray(transacoes.transferenciaId, pares));
+        }
+        await tx.delete(transacoes).where(inArray(transacoes.id, antigas.map((a) => a.id)));
+        resumo.substituidasOcr = antigas.length;
+      }
+    }
+
     // Lançados à mão nesta conta, ainda sem par no banco (ex.: Pix registrado pelo print do app).
     const manuais = extrato.periodo
       ? await tx
@@ -127,7 +154,9 @@ export async function gravarExtrato(params: {
 
     const ocorrencias = new Map<string, number>();
     const suspeitos = new Set(extrato.suspeitos ?? []);
-    for (const [indice, m] of extrato.movimentos.entries()) {
+    for (const [indice, original] of extrato.movimentos.entries()) {
+      // Nenhum caractere de controle chega ao banco de dados (ele recusa byte nulo).
+      const m = { ...original, lancamento: limparControle(original.lancamento), descricao: limparControle(original.descricao) };
       // Com identificador do banco (OFX/CSV Nubank), ele é a chave; senão, data+texto+valor+ordem.
       const base = m.idBanco
         ? `id|${m.idBanco}`

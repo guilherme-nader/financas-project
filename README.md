@@ -47,6 +47,7 @@ Em **Importar › Extrato de conta**, escolha a conta e um ou vários arquivos:
 | CSV | Nubank | mesmo identificador do OFX (dá para alternar entre os dois) |
 | PDF | Itaú ("Extrato conta corrente"), Santander ("Extrato Consolidado Inteligente") | vários meses de uma vez |
 | PDF | Conta Global XP / Wise ("Extrato Wise") | valores em moeda estrangeira **convertidos pela PTAX de venda do dia** (Banco Central); a observação de cada lançamento guarda o valor original e a cotação |
+| PDF | Conta Digital XP ("extrato_de_…_ate_….pdf", exportado do app) | **preferível ao PDF em imagem**: texto exato, saldo conferido linha a linha; substitui o que tinha sido lido por OCR no mesmo período |
 | PDF em imagem | Conta XP (impressão do portal) | lido por **OCR no próprio navegador**: a imagem não sai do aparelho, só o texto vai ao servidor. Cada linha é conferida pela coluna de saldo; o que não fecha vai para Revisar com aviso |
 
 Faturas: **XP em CSV** (vencimento pelo nome do arquivo) e **Nubank em PDF** (vencimento e valor lidos do documento;
