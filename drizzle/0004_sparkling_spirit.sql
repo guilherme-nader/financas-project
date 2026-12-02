@@ -1,0 +1,1 @@
+ALTER TABLE "transacoes" ADD COLUMN "categoria_por_ia" boolean DEFAULT false NOT NULL;

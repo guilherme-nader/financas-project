@@ -159,6 +159,8 @@ export const transacoes = pgTable(
     /** Os dois lados de uma transferência (saída e entrada) compartilham este id. */
     transferenciaId: uuid("transferencia_id"),
     precisaRevisao: boolean("precisa_revisao").notNull().default(false),
+    /** Categoria sugerida pela IA (ainda não confirmada por vocês): conta nos totais, aparece para conferir. */
+    categoriaPorIa: boolean("categoria_por_ia").notNull().default(false),
     importacaoId: uuid("importacao_id").references(() => importacoes.id, { onDelete: "set null" }),
     /** Identidade da linha no arquivo de origem: reimportar o mesmo arquivo não duplica. */
     chaveImportacao: text("chave_importacao"),
